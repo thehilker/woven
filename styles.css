@@ -1,0 +1,180 @@
+@font-face {
+  font-family: "Tilt Warp";
+  src: url("TiltWarp-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --paper: #000000;
+  --ink: #eeece7;
+  --muted: #aaa8a3;
+  --line: #44444a;
+  --accent: #df7657;
+  --font-display: "Tilt Warp", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--paper);
+}
+
+body {
+  min-height: 100vh;
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 3.25rem 1.5rem 5.5rem;
+  color: var(--ink);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  opacity: 0;
+  animation: page-in 700ms 100ms ease-out forwards;
+}
+
+.hero {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding-top: 1.5rem;
+  margin-bottom: 2.25rem;
+}
+
+.brand {
+  display: inline-flex;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: block;
+  width: min(100%, 410px);
+  height: auto;
+}
+
+.brand-lockup {
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: 0;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.tagline {
+  margin-top: 1rem;
+  font-family: var(--font-sans);
+  font-size: clamp(1.05rem, 4vw, 1.25rem);
+  font-style: normal;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2.5rem 0;
+}
+
+h2 {
+  margin: 0 0 1.15rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.project-list {
+  list-style: none;
+}
+
+.project-list li {
+  margin-bottom: 1.05rem;
+}
+
+.project-list li:last-child {
+  margin-bottom: 0;
+}
+
+.project-list a,
+footer a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.project-list a {
+  font-family: var(--font-sans);
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.project-list a:hover,
+footer a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--ink);
+}
+
+.project-list span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+footer {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+footer a {
+  color: inherit;
+}
+
+@keyframes page-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 1.8rem 1.25rem 4rem;
+  }
+
+  .hero {
+    padding-top: 0.75rem;
+  }
+
+  hr {
+    margin: 2.1rem 0;
+  }
+}
+
+.brand-mark {
+  filter: invert(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    animation: none;
+  }
+
+  body {
+    opacity: 1;
+  }
+}
