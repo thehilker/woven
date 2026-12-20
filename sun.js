@@ -90,12 +90,27 @@
       const lat = parseFloat(g.latitude);
       const lon = parseFloat(g.longitude);
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-      // Reject VPN/relay results that disagree with the device clock by more than ~3 hours.
-      const tzLon = -new Date().getTimezoneOffset() / 4;
-      const diff = ((((lon - tzLon) % 360) + 540) % 360) - 180;
-      if (Math.abs(diff) > 45) return;
+      // Mobile carriers and VPNs often place people in a distant city.
+      // Only trust the IP result if its time zone matches the device's.
+      if (!sameZone(g.timezone, lon)) {
+        if (loc.name !== KC.name) setLoc({ ...KC }, true);
+        return;
+      }
       setLoc({ name: g.city || "Your location", lat, lon, user: false }, true);
     } catch (e) {}
+  }
+
+  function sameZone(tz, lon) {
+    try {
+      const off = (opts) => new Intl.DateTimeFormat("en-US", { ...opts, timeZoneName: "longOffset" })
+        .formatToParts(new Date()).find((p) => p.type === "timeZoneName").value;
+      if (tz) return off({ timeZone: tz }) === off({});
+    } catch (e) {}
+    // Fallback: longitude within ~1 hour of the device's time zone center.
+    const y = new Date().getFullYear();
+    const std = Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset());
+    const diff = ((((lon + std / 4) % 360) + 540) % 360) - 180;
+    return Math.abs(diff) <= 15;
   }
 
   async function geocode(q) {
