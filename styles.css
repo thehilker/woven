@@ -9,8 +9,8 @@
 :root {
   --paper: #000000;
   --ink: #eeece7;
-  --muted: #aaa8a3;
-  --line: #44444a;
+  --muted: color-mix(in oklab, var(--ink) 68%, var(--paper));
+  --line: color-mix(in oklab, var(--ink) 24%, var(--paper));
   --accent: #df7657;
   --font-display: "Tilt Warp", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -29,6 +29,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--paper);
+  transition: background-color 1.2s linear;
 }
 
 body {
@@ -169,6 +170,185 @@ footer a {
   filter: invert(1);
 }
 
+html[data-sun="light"] .brand-mark {
+  filter: none;
+}
+
+/* Sun slider: a 4px divider that scrubs the time of day */
+.sunbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 2.5rem 0;
+}
+
+.sunbar-loc {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 400 0.8125rem/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sunbar-loc[hidden],
+.sunbar-form[hidden] {
+  display: none;
+}
+
+.sunbar-form {
+  flex: none;
+  position: relative;
+}
+
+.sunbar-form input {
+  width: 11em;
+  padding: 0.35rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: 400 1rem var(--font-sans);
+}
+
+.sunbar-form input:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+.sunbar-sugg {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  min-width: 15em;
+  margin-top: 6px;
+  padding: 4px 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.sunbar-sugg:empty {
+  display: none;
+}
+
+.sunbar-sugg button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 0.9375rem var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sunbar-sugg button span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.sunbar-sugg button:hover,
+.sunbar-sugg button:focus-visible {
+  background: var(--line);
+  outline: none;
+}
+
+.sunbar-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+
+#sun-scrub {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+#sun-scrub::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+#sun-scrub::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+#sun-scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+#sun-scrub::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+#sun-scrub:focus-visible,
+.sunbar-loc:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sunbar-now {
+  position: absolute;
+  top: 50%;
+  z-index: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+.sunbar-time {
+  position: absolute;
+  bottom: calc(50% + 12px);
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.sunbar-time.is-on {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body {
     animation: none;
@@ -176,5 +356,10 @@ footer a {
 
   body {
     opacity: 1;
+  }
+
+  html,
+  .sunbar-time {
+    transition: none;
   }
 }
