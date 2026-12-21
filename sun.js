@@ -41,8 +41,7 @@
     return { el, hi: 90 - Math.abs(lat - dec / R), lo: Math.abs(lat + dec / R) - 90 };
   }
 
-  function lightness(d) {
-    const s = sun(d, loc.lat, loc.lon);
+  function lightness(s) {
     const t = Math.min(1, Math.max(0, (s.el - s.lo) / (s.hi - s.lo)));
     return L_MIN + (L_MAX - L_MIN) * t;
   }
@@ -59,7 +58,8 @@
 
   function paint() {
     const d = scrub === null ? new Date() : at(scrub);
-    const L = lightness(d);
+    const s = sun(d, loc.lat, loc.lon);
+    const L = lightness(s);
     const dark = L < FLIP;
     const near = Math.abs(L - FLIP) < BAND;
     root.style.setProperty("--paper", `oklch(${L.toFixed(3)} 0 0)`);
@@ -67,7 +67,7 @@
     root.dataset.sun = dark ? "dark" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = grayHex(L);
-    if (ui) ui.update(d);
+    if (ui) ui.update(d, s.el);
   }
 
   function setLoc(next, persist) {
@@ -126,6 +126,18 @@
     }));
   }
 
+  // Slider handle icon: sun above the horizon, half sun in civil twilight, moon below.
+  const ICON = (() => {
+    const svg = (body) => `url("data:image/svg+xml,${encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='#1b1b19' stroke='#1b1b19' stroke-width='2' stroke-linecap='round'>${body}</svg>`
+    )}")`;
+    return {
+      day: svg("<circle cx='12' cy='12' r='4' stroke='none'/><path d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' fill='none'/>"),
+      dusk: svg("<path d='M7 17a5 5 0 0 1 10 0z' stroke='none'/><path d='M2 17h20M12 6v2M5.6 10.6l1.4 1.4M18.4 10.6L17 12' fill='none'/>"),
+      night: svg("<path d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' stroke='none'/>"),
+    };
+  })();
+
   function bindUI() {
     const $ = (id) => document.getElementById(id);
     const btn = $("loc-btn");
@@ -142,11 +154,12 @@
     let seq = 0;
     let debounce = null;
 
-    const pos = (min) => `calc(8px + (100% - 16px) * ${min / 1439})`;
+    const pos = (min) => `calc(11px + (100% - 22px) * ${min / 1439})`;
 
     ui = {
       setName(name) { btn.textContent = name; input.value = name; },
-      update(d) {
+      update(d, el) {
+        range.style.setProperty("--thumb-icon", el > 0 ? ICON.day : el > -6 ? ICON.dusk : ICON.night);
         const n = nowMin();
         const m = scrub === null ? n : scrub;
         if (scrub === null) range.value = n;
@@ -236,7 +249,7 @@
     track.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
       const r = track.getBoundingClientRect();
-      const hx = r.left + 8 + (r.width - 16) * (+range.value / 1439);
+      const hx = r.left + 11 + (r.width - 22) * (+range.value / 1439);
       over = Math.abs(e.clientX - hx) <= 14 && Math.abs(e.clientY - (r.top + r.height / 2)) <= 14;
       vis();
     });
