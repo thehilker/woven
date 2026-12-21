@@ -174,7 +174,7 @@ html[data-sun="light"] .brand-mark {
   filter: none;
 }
 
-/* Sun slider: a 4px divider that scrubs the time of day */
+/* Sun slider: a 2px divider that scrubs the time of day */
 .sunbar {
   display: flex;
   align-items: center;
@@ -221,11 +221,11 @@ html[data-sun="light"] .brand-mark {
 
 .sunbar-sugg {
   position: absolute;
-  top: 100%;
+  bottom: 100%;
   left: 0;
   z-index: 5;
   min-width: 15em;
-  margin-top: 6px;
+  margin-bottom: 6px;
   padding: 4px 0;
   list-style: none;
   border: 1px solid var(--line);
@@ -272,7 +272,7 @@ html[data-sun="light"] .brand-mark {
 #sun-scrub {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   width: 100%;
   height: 44px;
   margin: 0;
@@ -283,26 +283,24 @@ html[data-sun="light"] .brand-mark {
 }
 
 #sun-scrub::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line);
+  height: 2px;
+  background: none;
 }
 
 #sun-scrub::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line);
+  height: 2px;
+  background: none;
 }
 
 #sun-scrub::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 22px;
   height: 22px;
-  margin-top: -9px;
+  margin-top: -10px;
   border: 0;
   border-radius: 50%;
-  background: #fff var(--thumb-icon, none) center / 16px no-repeat;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.25);
+  background: var(--paper) var(--thumb-icon, none) center / 16px no-repeat;
+  transition: background-color 1.2s linear;
 }
 
 #sun-scrub::-moz-range-thumb {
@@ -310,8 +308,8 @@ html[data-sun="light"] .brand-mark {
   height: 22px;
   border: 0;
   border-radius: 50%;
-  background: #fff var(--thumb-icon, none) center / 16px no-repeat;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.25);
+  background: var(--paper) var(--thumb-icon, none) center / 16px no-repeat;
+  transition: background-color 1.2s linear;
 }
 
 #sun-scrub:focus-visible,
@@ -320,10 +318,21 @@ html[data-sun="light"] .brand-mark {
   outline-offset: 3px;
 }
 
+.sunbar-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
 .sunbar-now {
   position: absolute;
   top: 50%;
-  z-index: 0;
+  z-index: 1;
   width: 8px;
   height: 8px;
   margin: -4px 0 0 -4px;
@@ -359,7 +368,9 @@ html[data-sun="light"] .brand-mark {
   }
 
   html,
-  .sunbar-time {
+  .sunbar-time,
+  #sun-scrub::-webkit-slider-thumb,
+  #sun-scrub::-moz-range-thumb {
     transition: none;
   }
 }
